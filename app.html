@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>极速网盘</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%234f46e5'/><stop offset='1' stop-color='%2306b6d4'/></linearGradient></defs><rect width='100' height='100' rx='22' fill='url(%23g)'/><path d='M28 62a14 14 0 0 1 3-27.7A18 18 0 0 1 66 40a13 13 0 0 1 6 25H28z' fill='white'/><path d='M50 70V48m0 0l-8 8m8-8l8 8' stroke='%234f46e5' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>">
+<style>
+:root {
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --primary-light: #eef2ff;
+  --accent: #06b6d4;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --text-main: #0f172a;
+  --text-sub: #64748b;
+  --border: #e2e8f0;
+  --danger: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --shadow-sm: 0 1px 2px rgba(15,23,42,.04);
+  --shadow: 0 4px 6px -1px rgba(15,23,42,.08), 0 2px 4px -2px rgba(15,23,42,.04);
+  --shadow-md: 0 10px 15px -3px rgba(15,23,42,.08), 0 4px 6px -4px rgba(15,23,42,.04);
+  --shadow-lg: 0 20px 25px -5px rgba(15,23,42,.1), 0 8px 10px -6px rgba(15,23,42,.05);
+  --ease: cubic-bezier(.4,0,.2,1);
+  --ease-bounce: cubic-bezier(.34,1.56,.64,1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #e0e7ff 0%, transparent 60%),
+    radial-gradient(1000px 500px at 100% 0%, #cffafe 0%, transparent 55%),
+    var(--bg);
+  color: var(--text-main);
+  height: 100vh;
+  overflow: hidden;
+  letter-spacing: -0.01em;
+}
+
+#launcher { position: fixed; inset: 0; background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s; }
+.launcher-card { background: rgba(255,255,255,.92); backdrop-filter: blur(10px); padding: 40px; border-radius: 28px; box-shadow: var(--shadow-lg), 0 0 0 1px rgba(79,70,229,.06) inset; text-align: center; max-width: 90%; width: 400px; }
+.launcher-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #4f46e5, #06b6d4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 30px; }
+.platform-btn { display: block; width: 100%; padding: 16px; margin-bottom: 16px; border: 1.5px solid var(--border); border-radius: 16px; background: white; cursor: pointer; transition: all .25s var(--ease); font-size: 16px; font-weight: 600; color: var(--text-main); }
+.platform-btn:hover { border-color: var(--primary); background: var(--primary-light); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.platform-btn:active { transform: translateY(0) scale(.99); }
+.platform-btn span { display: block; font-size: 12px; color: var(--text-sub); font-weight: 400; margin-top: 4px; }
+
+.hidden { display: none !important; }
+
+.btn { padding: 10px 20px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; transition: all .2s var(--ease); font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: -0.01em; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; box-shadow: 0 2px 8px -2px rgba(79,70,229,.5); }
+.btn-primary:hover { background: linear-gradient(135deg, #4338ca, #4f46e5); box-shadow: 0 6px 14px -4px rgba(79,70,229,.6); transform: translateY(-1px); }
+.btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text-main); }
+.btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.btn-outline:disabled { opacity: .45; cursor: not-allowed; background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; }
+
+.input-field { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px; margin-bottom: 12px; font-size: 14px; outline: none; transition: all .2s var(--ease); background: #fff; }
+.input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.15); }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.45); backdrop-filter: blur(6px); z-index: 100; display: none; align-items: center; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal-card { background: white; width: 90%; max-width: 400px; border-radius: 20px; padding: 24px; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg), 0 0 0 1px rgba(226,232,240,.6); }
+@keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.pc-layout { display: none; height: 100vh; }
+.pc-sidebar { width: 260px; background: rgba(255,255,255,.85); backdrop-filter: blur(12px); border-right: 1px solid rgba(226,232,240,.8); box-shadow: 2px 0 20px -10px rgba(15,23,42,.08); padding: 20px; display: flex; flex-direction: column; }
+.pc-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.pc-header { height: 70px; background: rgba(255,255,255,.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(226,232,240,.8); box-shadow: 0 2px 20px -10px rgba(15,23,42,.08); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; gap: 12px; }
+.pc-content { flex: 1; padding: 24px; overflow-y: auto; position: relative; }
+
+.mobile-layout { display: none; height: 100vh; flex-direction: column; background: var(--bg); }
+.mob-header { height: 60px; background: rgba(255,255,255,.9); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.mob-content { flex: 1; overflow-y: auto; padding: 16px 16px 130px; }
+.mob-nav { height: 60px; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; flex-shrink: 0; }
+.nav-item-mob { flex: 1; display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--text-sub); gap: 4px; cursor: pointer; }
+.nav-item-mob.active { color: var(--primary); }
+
+.file-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.th { text-align: left; padding: 14px 10px; color: var(--text-sub); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; border-bottom: 1.5px solid var(--border); }
+.td { padding: 14px 10px; border-bottom: 1px solid #f1f5f9; font-size: 14px; vertical-align: middle; }
+.tr { transition: background .15s; }
+.tr:hover { background: linear-gradient(90deg, var(--primary-light), transparent); }
+.tr:hover .file-icon { transform: scale(1.08); }
+.file-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; margin-right: 12px; flex-shrink: 0; transition: transform .2s var(--ease-bounce); box-shadow: var(--shadow-sm); background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1d4ed8; }
+.file-icon.enc { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #b45309; }
+
+/* 操作列：足够宽 + 不换行 */
+.file-table th:last-child { width: 42% !important; }
+.td:last-child { white-space: nowrap; }
+.td:last-child .btn { padding: 4px 7px !important; font-size: 11px !important; margin: 1px; gap: 3px; }
+
+.file-card { background: white; padding: 16px; border-radius: 16px; margin-bottom: 12px; border: 1px solid rgba(226,232,240,.6); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between; transition: all .2s var(--ease); }
+.file-card:active { transform: scale(.985); }
+.fc-left { display: flex; align-items: center; gap: 12px; overflow: hidden; }
+.fc-info { display: flex; flex-direction: column; overflow: hidden; }
+.fc-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+.fc-meta { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+.fc-actions { display: flex; gap: 16px; align-items: center; }
+
+.storage-widget { background: linear-gradient(135deg, #eef2ff, #e0f2fe); border: 1px solid rgba(79,70,229,.08); padding: 16px; border-radius: 14px; margin-top: auto; }
+.prog-track { height: 8px; background: rgba(255,255,255,.7); box-shadow: inset 0 1px 2px rgba(15,23,42,.06); border-radius: 999px; margin: 8px 0; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4f46e5, #06b6d4); box-shadow: 0 0 10px rgba(79,70,229,.35); width: 0%; transition: width 0.6s var(--ease); }
+
+.toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: #1e293b; color: white; padding: 12px 24px; border-radius: 14px; font-size: 14px; font-weight: 500; z-index: 2000; transition: transform .35s var(--ease-bounce), opacity .3s; box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255,255,255,.1) inset; display: flex; align-items: center; gap: 8px; max-width: 80vw; word-break: break-all; }
+.toast.show { transform: translateX(-50%) translateY(20px); }
+.toast.err { background: var(--danger); }
+
+.drop-zone { position: absolute; inset: 20px; background: rgba(79,70,229,.08); border: 3px dashed var(--primary); border-radius: 20px; backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 50; flex-direction: column; pointer-events: none; }
+.drop-zone.active { display: flex; pointer-events: auto; }
+
+.capsule-workshop { position: fixed; inset: 0; background: linear-gradient(180deg, #f8fafc, #eef2ff); z-index: 200; display: flex; flex-direction: column; animation: slideUp 0.3s ease-out; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.cw-header { height: 60px; background: rgba(255,255,255,.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); box-shadow: 0 2px 20px -10px rgba(15,23,42,.08); display: flex; align-items: center; padding: 0 20px; justify-content: space-between; flex-shrink: 0; }
+.cw-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+.decrypt-upload-area { width: 100%; max-width: 500px; border: 2.5px dashed var(--border); border-radius: 20px; padding: 40px; text-align: center; background: rgba(255,255,255,.8); transition: all .25s var(--ease); cursor: pointer; }
+.decrypt-upload-area:hover, .decrypt-upload-area.dragover { border-color: var(--primary); background: var(--primary-light); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.dua-icon { font-size: 56px; margin-bottom: 16px; display: block; filter: drop-shadow(0 4px 12px rgba(79,70,229,.25)); }
+.dua-text { font-size: 16px; color: var(--text-main); font-weight: 600; }
+.dua-sub { font-size: 12px; color: var(--text-sub); margin-top: 8px; }
+.decrypt-form { width: 100%; max-width: 500px; background: white; padding: 24px; border-radius: 20px; box-shadow: var(--shadow-md); display: none; margin-top: 20px; }
+.decrypt-form.show { display: block; animation: popIn 0.3s; }
+.df-file-info { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.df-icon { width: 40px; height: 40px; background: #dbeafe; color: var(--primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+
+.batch-list { max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; padding: 8px; }
+.batch-item { display: flex; align-items: center; gap: 8px; padding: 6px; font-size: 13px; border-bottom: 1px solid #f1f5f9; }
+.batch-item:last-child { border-bottom: none; }
+.batch-status { font-size: 12px; margin-left: auto; }
+.status-pending { color: var(--text-sub); }
+.status-success { color: var(--success); }
+.status-fail { color: var(--danger); }
+
+.field-label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 4px; font-weight: 500; }
+.adm-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+.adm-tab { padding: 8px 14px; font-size: 13px; font-weight: 600; color: var(--text-sub); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .2s var(--ease); border-radius: 8px 8px 0 0; }
+.adm-tab:hover { color: var(--primary); background: var(--primary-light); }
+.adm-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+.adm-panel { display: none; }
+.adm-panel.active { display: block; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.stat-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.stat-box { flex: 1; background: linear-gradient(135deg, #f8fafc, #f1f5f9); border: 1px solid rgba(226,232,240,.8); padding: 10px 6px; border-radius: 12px; text-align: center; }
+.stat-num { font-size: 20px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+.stat-label { font-size: 10px; color: var(--text-sub); margin-top: 2px; }
+
+.filter-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+.filter-bar .input-field { margin: 0; flex: 1; padding: 8px 10px; font-size: 12px; }
+.filter-bar select { padding: 8px 10px; font-size: 12px; border: 1px solid var(--border); border-radius: 8px; outline: none; background: white; }
+
+.card-table-wrap { max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+.card-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+.card-table th { text-align: left; padding: 8px 6px; color: var(--text-sub); font-weight: 600; border-bottom: 1px solid var(--border); background: #f8fafc; position: sticky; top: 0; }
+.card-table td { padding: 8px 6px; border-bottom: 1px solid #f1f5f9; }
+.card-table tr:last-child td { border-bottom: none; }
+.code-cell { font-family: monospace; font-size: 10px; letter-spacing: -0.2px; }
+.card-status { display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.card-status.unused { background: #dcfce7; color: #166534; }
+.card-status.used { background: #fee2e2; color: #991b1b; }
+.card-status.revoked { background: #f1f5f9; color: #64748b; }
+.card-status.expired { background: #fef3c7; color: #92400e; }
+
+.gen-result { margin-top: 8px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; font-size: 12px; max-height: 200px; overflow-y: auto; }
+.gen-result-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #d1fae5; font-family: monospace; gap: 8px; }
+.gen-result-item:last-child { border-bottom: none; }
+.gen-result-item .meta { color: var(--text-sub); font-size: 10px; text-align: right; white-space: nowrap; }
+
+.redeem-history { max-height: 120px; overflow-y: auto; font-size: 11px; }
+.redeem-history-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1f5f9; gap: 8px; }
+.redeem-history-item:last-child { border-bottom: none; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #cbd5e1, #94a3b8); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #94a3b8, #64748b); background-clip: padding-box; }
+
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 768px) { .pc-layout { display: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="launcher">
+  <div class="launcher-card">
+    <div style="font-size: 48px; margin-bottom: 10px;">☁️</div>
+    <div class="launcher-title">极速网盘</div>
+    <p style="color:var(--text-sub); margin-bottom: 30px;">请选择您的设备类型以优化体验</p>
+    <button class="platform-btn" onclick="startApp('pc')">💻 电脑网页版<span>适合大屏操作，支持拖拽上传</span></button>
+    <button class="platform-btn" onclick="startApp('mobile')">📱 手机网页版<span>适合触控操作，卡片式浏览</span></button>
+  </div>
+</div>
+
+<div id="pcView" class="pc-layout">
+  <aside class="pc-sidebar">
+    <div style="font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 30px;">☁️ 极速网盘</div>
+    <div class="nav-item" style="padding: 12px; background: #eff6ff; color: var(--primary); border-radius: 8px; font-weight: 600; cursor: default;">📁 全部文件</div>
+    <div class="nav-item" style="padding: 12px; color: var(--text-sub); cursor: pointer; margin-top: 8px;" onclick="openModal('admModal')">⚙️ 管理员中心</div>
+    <div class="storage-widget">
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-sub)"><span>存储空间</span><span id="pcUsedTxt">0 MB</span></div>
+      <div class="prog-track"><div class="prog-fill" id="pcBar"></div></div>
+      <button class="btn btn-outline" style="width:100%; font-size:12px; padding:6px; margin-top:8px;" onclick="openModal('codeModal')">💎 兑换卡密</button>
+    </div>
+  </aside>
+
+  <main class="pc-main">
+    <header class="pc-header">
+      <input type="text" placeholder="搜索文件..." class="input-field" style="width: 280px; margin:0;" onkeyup="filterFiles(this.value)">
+      <div style="display:flex; gap:10px; flex-wrap:nowrap;">
+        <button class="btn btn-outline" onclick="openCapsuleWorkshop()">💊 胶囊解密</button>
+        <button class="btn btn-primary" onclick="openBatchDecryptModal()" style="background: var(--warning);">🔓 批量解密</button>
+        <label class="btn btn-outline" for="pcImport">📥 导入胶囊</label>
+        <input type="file" id="pcImport" style="display:none" accept=".capsule,.json" onchange="importCapsule(this)">
+        <label class="btn btn-primary" for="pcUpload">⬆️ 上传文件</label>
+        <input type="file" id="pcUpload" multiple style="display:none" onchange="handleUpload(this.files); this.value=''">
+      </div>
+    </header>
+    <div class="pc-content" id="pcDropArea">
+      <div class="drop-zone" id="pcDropZone"><div style="font-size:48px">📥</div><h3>释放以上传</h3></div>
+      <table class="file-table">
+        <thead>
+          <tr>
+            <th class="th" width="34%">名称</th>
+            <th class="th" width="12%">大小</th>
+            <th class="th" width="14%">时间</th>
+            <th class="th" width="40%">操作</th>
+          </tr>
+        </thead>
+        <tbody id="pcList"></tbody>
+      </table>
+      <div id="pcEmpty" style="text-align:center; padding:60px; color:#94a3b8; display:none">暂无文件</div>
+    </div>
+  </main>
+</div>
+
+<div id="mobView" class="mobile-layout">
+  <header class="mob-header">
+    <div style="font-weight:800; color:var(--primary)">☁️ 极速网盘</div>
+    <div style="display:flex; gap:10px">
+      <label for="mobUpload" style="font-size:20px; cursor:pointer">⬆️</label>
+      <input type="file" id="mobUpload" multiple style="display:none" onchange="handleUpload(this.files); this.value=''">
+      <div style="font-size:20px; cursor:pointer" onclick="openModal('admModal')">⚙️</div>
+    </div>
+  </header>
+  <div class="mob-content" id="mobListContainer"></div>
+  <div id="mobEmpty" style="text-align:center; padding:60px; color:#94a3b8; display:none">暂无文件<br>点击上方 ⬆️ 上传</div>
+  <nav class="mob-nav">
+    <div class="nav-item-mob active">📁<span>文件</span></div>
+    <div class="nav-item-mob" onclick="openModal('codeModal')">💎<span>兑换</span></div>
+    <div class="nav-item-mob" onclick="openBatchDecryptModal()">🔓<span>批量</span></div>
+    <div class="nav-item-mob" onclick="openCapsuleWorkshop()">💊<span>胶囊</span></div>
+    <div class="nav-item-mob" onclick="document.getElementById('mobImport').click()">📥<span>导入</span></div>
+    <input type="file" id="mobImport" style="display:none" accept=".capsule,.json" onchange="importCapsule(this)">
+  </nav>
+  <div style="position:absolute; bottom:70px; left:16px; right:16px; background:rgba(255,255,255,0.9); padding:12px; border-radius:12px; backdrop-filter:blur(5px); border:1px solid var(--border); font-size:12px;">
+    <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>已用空间</span><span id="mobUsedTxt">0 MB</span></div>
+    <div class="prog-track" style="height:4px; margin:0"><div class="prog-fill" id="mobBar"></div></div>
+  </div>
+</div>
+
+<div id="capsuleWorkshop" class="capsule-workshop hidden">
+  <div class="cw-header">
+    <div style="font-weight:800; color:var(--primary); display:flex; align-items:center; gap:8px;"><span>💊</span> 胶囊解密工坊</div>
+    <button class="btn btn-outline" onclick="closeCapsuleWorkshop()" style="padding:6px 12px;">✕ 关闭</button>
+  </div>
+  <div class="cw-body">
+    <div id="cwStep1" class="decrypt-upload-area" onclick="document.getElementById('cwFileInput').click()">
+      <input type="file" id="cwFileInput" style="display:none" accept=".capsule,.json" onchange="handleCapsuleSelect(this)">
+      <span class="dua-icon">💊</span>
+      <div class="dua-text">点击选择或拖拽胶囊文件</div>
+      <div class="dua-sub">支持 .capsule 或 .json 格式</div>
+    </div>
+    <div id="cwStep2" class="decrypt-form">
+      <div class="df-file-info">
+        <div class="df-icon">📄</div>
+        <div><div id="cwFileName" style="font-weight:600;">filename.capsule</div><div id="cwFileSize" style="font-size:12px; color:var(--text-sub);">0 KB</div></div>
+        <button class="btn btn-outline" style="margin-left:auto; padding:4px 8px; font-size:12px;" onclick="resetCapsuleUI()">更换</button>
+      </div>
+      <div style="margin-bottom:16px" id="cwPasswordWrap">
+        <label style="font-size:12px; color:var(--text-sub); display:block; margin-bottom:6px;">解密密码</label>
+        <input type="password" id="cwPassword" class="input-field" placeholder="请输入创建胶囊时设置的密码">
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="processCapsuleDecrypt()">🔓 立即解密并保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="batchDecryptModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+      <h3>🔓 批量一键解密</h3>
+      <span onclick="closeModal('batchDecryptModal')" style="cursor:pointer; font-size:20px">×</span>
+    </div>
+    <p style="font-size:12px; color:var(--text-sub); margin-bottom:12px">系统将尝试使用以下密码解密所有<span style="color:var(--warning); font-weight:bold">已加密</span>的文件。<br><span style="color:var(--danger)">注意：如果文件密码不一致，部分文件可能会解密失败。</span></p>
+    <input type="password" id="batchPass" class="input-field" placeholder="输入统一解密密码">
+    <div style="margin-bottom:12px; font-size:12px; font-weight:600; color:var(--text-main)">待处理文件列表：</div>
+    <div id="batchFileList" class="batch-list"></div>
+    <button id="batchStartBtn" class="btn btn-primary" style="width:100%" onclick="startBatchDecrypt()">🚀 开始批量解密</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="codeModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+      <h3>💎 兑换扩容</h3>
+      <span onclick="closeModal('codeModal')" style="cursor:pointer; font-size:20px">×</span>
+    </div>
+    <input type="text" id="redeemInput" class="input-field" placeholder="请输入卡密 (例如: GOLD-XXXX)" style="text-transform:uppercase; font-family:monospace; letter-spacing:0.5px;">
+    <button class="btn btn-primary" style="width:100%" onclick="redeemCode()">立即兑换</button>
+    <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+      <div style="font-size:12px; color:var(--text-sub); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+        <span>📜 我的兑换记录</span>
+      </div>
+      <div id="redeemHistory" class="redeem-history"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="admModal">
+  <div class="modal-card" style="max-width: 560px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+      <h3>🛠 管理员中心</h3>
+      <span onclick="closeModal('admModal')" style="cursor:pointer; font-size:20px">×</span>
+    </div>
+
+    <div id="admAuthStep">
+      <div id="admAuthTitle" style="font-size:14px; font-weight:600; margin-bottom:12px; color:var(--text-main)">输入管理员密码</div>
+      <input type="password" id="admPass" class="input-field" placeholder="管理员密码">
+      <button class="btn btn-primary" style="width:100%" onclick="submitAdminAuth()">登录</button>
+      <p style="font-size:11px; color:var(--text-sub); margin-top:12px; text-align:center;">默认密码 admin123，登录后请立即在「🔒 安全」中修改</p>
+    </div>
+
+    <div id="admPanelStep" class="hidden">
+      <div class="adm-tabs">
+        <div class="adm-tab active" data-tab="gen" onclick="switchAdmTab('gen')">➕ 生成</div>
+        <div class="adm-tab" data-tab="manage" onclick="switchAdmTab('manage')">📋 管理</div>
+        <div class="adm-tab" data-tab="security" onclick="switchAdmTab('security')">🔒 安全</div>
+      </div>
+
+      <div class="adm-panel active" id="tab-gen">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <div>
+            <label class="field-label">容量 (MB)</label>
+            <input type="number" id="genSize" class="input-field" value="1024" min="1" style="margin:0;">
+          </div>
+          <div>
+            <label class="field-label">数量 (1-100)</label>
+            <input type="number" id="genCount" class="input-field" value="1" min="1" max="100" style="margin:0;">
+          </div>
+          <div>
+            <label class="field-label">有效期 (天，0=永久)</label>
+            <input type="number" id="genExpire" class="input-field" value="0" min="0" style="margin:0;">
+          </div>
+          <div>
+            <label class="field-label">备注 (可选)</label>
+            <input type="text" id="genNote" class="input-field" placeholder="例如：双11活动" style="margin:0;">
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button class="btn btn-outline" style="flex:1; font-size:11px; padding:6px;" onclick="quickPreset(1024,1,0,'1GB体验卡')">1GB 体验</button>
+          <button class="btn btn-outline" style="flex:1; font-size:11px; padding:6px;" onclick="quickPreset(10240,1,0,'10GB加速卡')">10GB 加速</button>
+          <button class="btn btn-outline" style="flex:1; font-size:11px; padding:6px;" onclick="quickPreset(102400,1,30,'100GB至尊卡')">100GB 至尊</button>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="generateCards()">🎫 生成卡密</button>
+        <div id="genResult" style="display:none;">
+          <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; color:var(--text-sub);">生成结果</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline" style="padding:4px 8px; font-size:10px;" onclick="copyGenResult()">📋 复制全部</button>
+              <button class="btn btn-outline" style="padding:4px 8px; font-size:10px;" onclick="clearGenResult()">清空</button>
+            </div>
+          </div>
+          <div class="gen-result" id="genResultList"></div>
+        </div>
+      </div>
+
+      <div class="adm-panel" id="tab-manage">
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-label">总数</div></div>
+          <div class="stat-box"><div class="stat-num" id="statUnused" style="color:var(--success)">0</div><div class="stat-label">可用</div></div>
+          <div class="stat-box"><div class="stat-num" id="statUsed" style="color:var(--warning)">0</div><div class="stat-label">已用</div></div>
+          <div class="stat-box"><div class="stat-num" id="statRevoked" style="color:var(--text-sub)">0</div><div class="stat-label">已撤销</div></div>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="cardSearch" class="input-field" placeholder="搜索卡密/备注" oninput="renderCardManage()">
+          <select id="cardFilter" onchange="renderCardManage()">
+            <option value="all">全部</option>
+            <option value="unused">可用</option>
+            <option value="used">已用</option>
+            <option value="revoked">已撤销</option>
+            <option value="expired">已过期</option>
+          </select>
+        </div>
+        <div class="card-table-wrap">
+          <table class="card-table">
+            <thead><tr><th>卡密</th><th>容量</th><th>状态</th><th style="width:76px;">操作</th></tr></thead>
+            <tbody id="cardManageList"></tbody>
+          </table>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <button class="btn btn-outline" style="flex:1; font-size:11px; padding:8px;" onclick="exportCards()">📤 导出 .txt</button>
+          <button class="btn btn-outline" style="flex:1; font-size:11px; padding:8px; color:var(--danger);" onclick="clearAllCards()">🗑 清空全部</button>
+        </div>
+      </div>
+
+      <div class="adm-panel" id="tab-security">
+        <div style="background:#fef3c7; padding:10px 12px; border-radius:8px; margin-bottom:14px; font-size:11px; color:#92400e; line-height:1.5;">
+          ⚠️ 密码使用 <b>PBKDF2 + 随机盐</b> 哈希存储，不存明文。修改后需重新登录。
+        </div>
+        <label class="field-label">当前密码</label>
+        <input type="password" id="secOldPass" class="input-field" placeholder="当前密码">
+        <label class="field-label">新密码</label>
+        <input type="password" id="secNewPass" class="input-field" placeholder="至少 6 位">
+        <label class="field-label">确认新密码</label>
+        <input type="password" id="secNewPass2" class="input-field" placeholder="再次输入">
+        <button class="btn btn-primary" style="width:100%" onclick="changeAdminPassword()">🔒 修改密码</button>
+        <div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--border);">
+          <button class="btn btn-outline" style="width:100%; font-size:12px; color:var(--danger);" onclick="logoutAdmin()">🚪 退出管理员登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="encryptModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+      <h3>🔐 加密文件</h3>
+      <span onclick="closeModal('encryptModal')" style="cursor:pointer; font-size:20px">×</span>
+    </div>
+    <p style="font-size:12px; color:var(--text-sub); margin-bottom:12px">请输入密码以保护该文件</p>
+    <input type="password" id="encPass" class="input-field" placeholder="设置密码">
+    <input type="password" id="encPass2" class="input-field" placeholder="确认密码">
+    <button class="btn btn-primary" style="width:100%" onclick="executeEncrypt()">确认加密</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="decryptModal">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+      <h3>🔓 解密文件</h3>
+      <span onclick="closeModal('decryptModal')" style="cursor:pointer; font-size:20px">×</span>
+    </div>
+    <p style="font-size:12px; color:var(--text-sub); margin-bottom:12px">请输入密码以还原该文件</p>
+    <input type="password" id="decPass" class="input-field" placeholder="输入密码">
+    <button class="btn btn-primary" style="width:100%" onclick="executeDecrypt()">确认解密</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 基础 ================= */
+const $ = id => document.getElementById(id);
+let currentPlatform = '';
+let db, allFiles = [];
+const DB_NAME = 'pan_unified_v4', STORE = 'files';
+const CARD_KEY = 'pan_cards_db_v2';
+const CARD_KEY_OLD = 'pan_cards_db';
+const ADMIN_AUTH_KEY = 'pan_admin_auth_v2';
+const REDEEM_HIST_KEY = 'pan_redeem_history';
+const DEFAULT_ADMIN_PASS = 'admin123';
+let admLoggedIn = false;
+
+function fileIsEncrypted(f) {
+  if (f.enc === undefined) return f.name.endsWith('.enc');
+  return !!f.enc;
+}
+
+function startApp(platform) {
+  currentPlatform = platform;
+  $('launcher').style.opacity = '0';
+  setTimeout(() => {
+    $('launcher').classList.add('hidden');
+    if (platform === 'pc') { $('pcView').style.display = 'flex'; initDragDrop(); }
+    else { $('mobView').style.display = 'flex'; }
+    initDB();
+  }, 500);
+}
+
+/* exe 直接进入 PC 版，跳过 launcher */
+window.addEventListener('DOMContentLoaded', () => {
+  $('launcher').classList.add('hidden');
+  $('pcView').style.display = 'flex';
+  currentPlatform = 'pc';
+  initDB();
+  initDragDrop();
+});
+
+function initDB() {
+  const req = indexedDB.open(DB_NAME, 1);
+  req.onupgradeneeded = e => {
+    const d = e.target.result;
+    if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'id' });
+  };
+  req.onsuccess = e => { db = e.target.result; loadFiles(); };
+  req.onerror = () => toast('数据库错误', 1);
+}
+
+function dbOp(mode, callback) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(STORE, mode);
+    const store = tx.objectStore(STORE);
+    const req = callback(store);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+
+async function loadFiles() {
+  try { allFiles = await dbOp('readonly', s => s.getAll()); renderFiles(); updateStorageUI(); }
+  catch(e) { console.error(e); }
+}
+
+async function handleUpload(fileList) {
+  const files = [...fileList];
+  if (!files.length) return;
+  const quota = getQuotaBytes();
+  let used = allFiles.reduce((acc, f) => acc + f.size, 0);
+  let ok = 0, skip = 0;
+  for (const f of files) {
+    if (used + f.size > quota) { toast(`空间不足: ${f.name}`, 1); skip++; continue; }
+    const buf = await f.arrayBuffer();
+    const fileObj = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+      name: f.name, size: f.size, type: f.type, enc: false, data: buf, ts: Date.now()
+    };
+    await dbOp('readwrite', s => s.put(fileObj));
+    used += f.size; ok++;
+  }
+  loadFiles();
+  if (ok > 0) toast(`上传成功 ${ok} 个文件`);
+  else if (skip > 0) toast('上传失败，空间不足', 1);
+}
+
+async function deleteFile(id) {
+  if(!confirm('确定删除?')) return;
+  await dbOp('readwrite', s => s.delete(id));
+  loadFiles();
+}
+
+/* ========== 导出 / 下载（优先使用 pywebview 原生另存为） ========== */
+async function exportCapsule(id) {
+  const f = allFiles.find(x => x.id === id);
+  if (!f) return;
+  const capsuleData = {
+    name: f.name, size: f.size, type: f.type, enc: f.enc, ts: f.ts,
+    data: arrayBufferToBase64(f.data)
+  };
+  const text = JSON.stringify(capsuleData);
+  const filename = `${f.name}.capsule`;
+
+  if (window.pywebview && window.pywebview.api && window.pywebview.api.save_capsule) {
+    try {
+      const res = await window.pywebview.api.save_capsule(filename, text);
+      if (res && res.ok) toast('胶囊已保存到: ' + res.path);
+      else if (!res || !res.canceled) toast('导出失败', 1);
+    } catch (e) {
+      console.error(e);
+      toast('导出失败', 1);
+    }
+    return;
+  }
+
+  const blob = new Blob([text], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast('胶囊已导出');
+}
+
+async function downloadFile(id) {
+  const f = allFiles.find(x => x.id === id);
+  if (!f) return;
+
+  if (window.pywebview && window.pywebview.api && window.pywebview.api.save_file_b64) {
+    try {
+      const res = await window.pywebview.api.save_file_b64(
+        f.name, arrayBufferToBase64(f.data)
+      );
+      if (res && res.ok) toast('已保存到: ' + res.path);
+      else if (!res || !res.canceled) toast('下载失败', 1);
+    } catch (e) {
+      console.error(e);
+      toast('下载失败', 1);
+    }
+    return;
+  }
+
+  const blob = new Blob([f.data], { type: f.type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = f.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function renderFiles() {
+  const pcTbody = $('pcList'); pcTbody.innerHTML = '';
+  const mobContainer = $('mobListContainer'); mobContainer.innerHTML = '';
+  if (allFiles.length === 0) {
+    $('pcEmpty').style.display = 'block'; $('mobEmpty').style.display = 'block';
+    return;
+  }
+  $('pcEmpty').style.display = 'none'; $('mobEmpty').style.display = 'none';
+  const sorted = [...allFiles].sort((a,b) => b.ts - a.ts);
+  sorted.forEach(f => {
+    const isEncrypted = fileIsEncrypted(f);
+    const ext = f.name.split('.').pop().toUpperCase().slice(0,3);
+    const iconClass = isEncrypted ? 'enc' : '';
+    const iconText = isEncrypted ? '🔒' : ext;
+    const sizeStr = fmtSize(f.size);
+    const dateStr = new Date(f.ts).toLocaleDateString();
+
+    const tr = document.createElement('tr');
+    tr.className = 'tr';
+    tr.style.animation = 'fadeUp .3s var(--ease) both';
+    tr.innerHTML = `
+      <td class="td"><div style="display:flex;align-items:center"><div class="file-icon ${iconClass}">${iconText}</div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px" title="${esc(f.name)}">${esc(f.name)}</span></div></td>
+      <td class="td" style="color:var(--text-sub)">${sizeStr}</td>
+      <td class="td" style="color:var(--text-sub)">${dateStr}</td>
+      <td class="td">
+        <button class="btn btn-outline" onclick="exportCapsule('${f.id}')">📤 导出</button>
+        <button class="btn btn-outline" onclick="downloadFile('${f.id}')">⬇️ 下载</button>
+        <button class="btn btn-outline" ${isEncrypted ? 'disabled' : ''} onclick="openEncryptModal('${f.id}')">🔐 加密</button>
+        <button class="btn btn-outline" ${!isEncrypted ? 'disabled' : ''} onclick="openDecryptModal('${f.id}')">🔓 解密</button>
+        <button class="btn btn-outline" style="color:var(--danger);border-color:var(--danger)" onclick="deleteFile('${f.id}')">删除</button>
+      </td>
+    `;
+    pcTbody.appendChild(tr);
+
+    const card = document.createElement('div'); card.className = 'file-card';
+    card.innerHTML = `
+      <div class="fc-left">
+        <div class="file-icon ${iconClass}">${iconText}</div>
+        <div class="fc-info">
+          <div class="fc-name">${esc(f.name)}</div>
+          <div class="fc-meta">${sizeStr} • ${dateStr}</div>
+        </div>
+      </div>
+      <div class="fc-actions">
+         <span style="font-size:20px;cursor:pointer" onclick="exportCapsule('${f.id}')" title="导出胶囊">📤</span>
+         <span style="font-size:20px;cursor:pointer;opacity:${isEncrypted ? 0.3 : 1}" onclick="${isEncrypted ? '' : `openEncryptModal('${f.id}')`}" title="加密">🔒</span>
+         <span style="font-size:20px;cursor:pointer;opacity:${!isEncrypted ? 0.3 : 1}" onclick="${!isEncrypted ? '' : `openDecryptModal('${f.id}')`}" title="解密">🔓</span>
+         <span style="font-size:20px;cursor:pointer;color:var(--danger)" onclick="deleteFile('${f.id}')" title="删除">🗑</span>
+      </div>
+    `;
+    mobContainer.appendChild(card);
+  });
+}
+
+function filterFiles(keyword) {
+  const rows = $('pcList').querySelectorAll('tr');
+  rows.forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(keyword.toLowerCase()) ? '' : 'none';
+  });
+}
+
+/* ================= 卡密系统 v2 ================= */
+function inferTypeFromCode(code) {
+  if (!code) return 'UNKNOWN';
+  return code.split('-')[0] || 'UNKNOWN';
+}
+
+function normalizeCard(c) {
+  return {
+    code: c.code,
+    sizeMB: c.sizeMB ?? c.size ?? 0,
+    type: c.type || inferTypeFromCode(c.code),
+    used: !!c.used,
+    revoked: !!c.revoked,
+    createdAt: c.createdAt ?? c.created ?? Date.now(),
+    expiresAt: c.expiresAt ?? null,
+    usedAt: c.usedAt ?? null,
+    note: c.note ?? '',
+    batchId: c.batchId ?? null
+  };
+}
+
+function getCards() {
+  let cards = [];
+  try {
+    const raw = localStorage.getItem(CARD_KEY);
+    if (raw) cards = JSON.parse(raw);
+  } catch(e) { cards = []; }
+  if (cards.length === 0 && !localStorage.getItem(CARD_KEY + '_migrated')) {
+    try {
+      const oldRaw = localStorage.getItem(CARD_KEY_OLD);
+      if (oldRaw) {
+        const oldCards = JSON.parse(oldRaw);
+        cards = oldCards.map(normalizeCard);
+        localStorage.setItem(CARD_KEY, JSON.stringify(cards));
+        localStorage.removeItem(CARD_KEY_OLD);
+      }
+    } catch(e) { console.warn('[卡密] 迁移失败:', e); }
+    localStorage.setItem(CARD_KEY + '_migrated', '1');
+  }
+  return cards;
+}
+
+function saveCards(cards) { localStorage.setItem(CARD_KEY, JSON.stringify(cards)); }
+
+function cardStatus(c) {
+  if (c.revoked) return 'revoked';
+  if (c.used) return 'used';
+  if (c.expiresAt && Date.now() > c.expiresAt) return 'expired';
+  return 'unused';
+}
+
+function quickPreset(sizeMB, count, days, note) {
+  $('genSize').value = sizeMB;
+  $('genCount').value = count;
+  $('genExpire').value = days;
+  if (note !== undefined) $('genNote').value = note;
+}
+
+function generateCards() {
+  const sizeMB = parseInt($('genSize').value) || 0;
+  const count = Math.min(100, Math.max(1, parseInt($('genCount').value) || 1));
+  const expireDays = parseInt($('genExpire').value) || 0;
+  const note = $('genNote').value.trim();
+
+  if (sizeMB <= 0) return toast('容量必须大于 0', 1);
+
+  const prefix = sizeMB >= 102400 ? 'SUPREME' : (sizeMB >= 10240 ? 'GOLD' : 'SILVER');
+  const expiresAt = expireDays > 0 ? Date.now() + expireDays * 86400000 : null;
+  const batchId = 'B' + Date.now().toString(36).toUpperCase();
+  const cards = getCards();
+  const newCards = [];
+
+  for (let i = 0; i < count; i++) {
+    const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const tail = Date.now().toString(36).slice(-4).toUpperCase() + i.toString().padStart(2,'0');
+    const code = `${prefix}-${rand}-${tail}`;
+    const card = {
+      code, sizeMB, type: prefix, used: false, revoked: false,
+      createdAt: Date.now(), expiresAt, usedAt: null, note, batchId
+    };
+    newCards.push(card);
+    cards.push(card);
+  }
+  saveCards(cards);
+
+  $('genResult').style.display = 'block';
+  $('genResultList').innerHTML = newCards.map(c => {
+    const expTxt = c.expiresAt ? `至 ${new Date(c.expiresAt).toLocaleDateString()}` : '永久';
+    return `<div class="gen-result-item">
+      <span>${c.code}</span>
+      <span class="meta">${fmtSize(c.sizeMB*1024*1024)} · ${expTxt}</span>
+    </div>`;
+  }).join('');
+
+  toast(`成功生成 ${count} 张卡密`);
+  renderCardManage();
+}
+
+function copyGenResult() {
+  const els = $('genResultList').querySelectorAll('.gen-result-item span:first-child');
+  if (!els.length) return toast('无内容可复制', 1);
+  const lines = [...els].map(el => el.innerText);
+  const text = lines.join('\n');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(
+      () => toast(`已复制 ${lines.length} 条`),
+      () => fallbackCopy(text)
+    );
+  } else fallbackCopy(text);
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('已复制'); }
+  catch(e) { toast('复制失败，请手动选择', 1); }
+  document.body.removeChild(ta);
+}
+
+function clearGenResult() {
+  $('genResult').style.display = 'none';
+  $('genResultList').innerHTML = '';
+}
+
+function renderCardManage() {
+  const tbody = $('cardManageList');
+  if (!tbody) return;
+  const cards = getCards();
+  const search = ($('cardSearch')?.value || '').toLowerCase();
+  const filter = $('cardFilter')?.value || 'all';
+
+  let unused = 0, used = 0, revoked = 0;
+  cards.forEach(c => {
+    const s = cardStatus(c);
+    if (s === 'unused') unused++;
+    else if (s === 'used') used++;
+    else if (s === 'revoked') revoked++;
+  });
+  $('statTotal').innerText = cards.length;
+  $('statUnused').innerText = unused;
+  $('statUsed').innerText = used;
+  $('statRevoked').innerText = revoked;
+
+  let filtered = cards.filter(c => {
+    if (search && !c.code.toLowerCase().includes(search) && !(c.note||'').toLowerCase().includes(search)) return false;
+    if (filter !== 'all' && cardStatus(c) !== filter) return false;
+    return true;
+  });
+  filtered.sort((a,b) => b.createdAt - a.createdAt);
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px; color:var(--text-sub); font-size:11px;">无符合条件的卡密</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(c => {
+    const s = cardStatus(c);
+    const statusTxt = {unused:'可用', used:'已用', revoked:'已撤销', expired:'已过期'}[s];
+    return `<tr>
+      <td class="code-cell">${esc(c.code)}</td>
+      <td style="white-space:nowrap">${fmtSize(c.sizeMB*1024*1024)}</td>
+      <td><span class="card-status ${s}">${statusTxt}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-outline" style="padding:3px 5px; font-size:10px;" onclick="copyCard('${esc(c.code)}')" title="复制">📋</button>
+        ${s === 'unused' ? `<button class="btn btn-outline" style="padding:3px 5px; font-size:10px;" onclick="revokeCard('${esc(c.code)}')" title="撤销">🚫</button>` : ''}
+        ${s !== 'used' ? `<button class="btn btn-outline" style="padding:3px 5px; font-size:10px; color:var(--danger);" onclick="deleteCard('${esc(c.code)}')" title="删除">🗑</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function copyCard(code) {
+  if (navigator.clipboard) navigator.clipboard.writeText(code).then(() => toast('已复制'), () => fallbackCopy(code));
+  else fallbackCopy(code);
+}
+
+function revokeCard(code) {
+  if (!confirm(`确定撤销卡密 ${code}？撤销后用户不可使用。`)) return;
+  const cards = getCards();
+  const c = cards.find(x => x.code === code);
+  if (!c) return;
+  c.revoked = true;
+  saveCards(cards);
+  renderCardManage();
+  toast('已撤销');
+}
+
+function deleteCard(code) {
+  if (!confirm(`确定删除卡密 ${code}？`)) return;
+  saveCards(getCards().filter(x => x.code !== code));
+  renderCardManage();
+  toast('已删除');
+}
+
+function exportCards() {
+  const cards = getCards();
+  if (!cards.length) return toast('没有可导出的卡密', 1);
+  const lines = cards.map(c => {
+    const s = cardStatus(c);
+    const exp = c.expiresAt ? new Date(c.expiresAt).toLocaleString() : '永久';
+    return `${c.code}\t${c.sizeMB}MB\t${s}\t${exp}\t${c.note || ''}`;
+  });
+  const header = '# 卡密\t容量\t状态\t有效期\t备注\n';
+  const content = header + lines.join('\n');
+  const filename = `pan-cards-${new Date().toISOString().slice(0,10)}.txt`;
+
+  if (window.pywebview && window.pywebview.api && window.pywebview.api.save_capsule) {
+    window.pywebview.api.save_capsule(filename, content).then(res => {
+      if (res && res.ok) toast(`已导出 ${cards.length} 张卡密: ` + res.path);
+    }).catch(() => toast('导出失败', 1));
+    return;
+  }
+
+  const blob = new Blob([content], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast(`已导出 ${cards.length} 张卡密`);
+}
+
+function clearAllCards() {
+  if (!confirm('⚠️ 确定清空所有卡密？此操作不可恢复！')) return;
+  if (!confirm('再次确认：所有已生成和已使用的卡密记录都将被删除。')) return;
+  saveCards([]);
+  renderCardManage();
+  toast('已清空');
+}
+
+function redeemCode() {
+  const input = $('redeemInput').value.trim().toUpperCase();
+  if (!input) return toast('请输入卡密', 1);
+  const cards = getCards();
+  const idx = cards.findIndex(c => c.code === input);
+  if (idx === -1) return toast('无效卡密', 1);
+  const card = cards[idx];
+  const s = cardStatus(card);
+  if (s === 'used') return toast('卡密已被使用', 1);
+  if (s === 'revoked') return toast('卡密已撤销', 1);
+  if (s === 'expired') return toast('卡密已过期', 1);
+
+  card.used = true;
+  card.usedAt = Date.now();
+  saveCards(cards);
+
+  const addedMB = card.sizeMB;
+  let quota = parseInt(localStorage.getItem('pan_quota_mb') || '1024');
+  localStorage.setItem('pan_quota_mb', quota + addedMB);
+  recordRedeemHistory(card);
+
+  closeModal('codeModal');
+  toast(`兑换成功！扩容 ${fmtSize(addedMB * 1024 * 1024)}`);
+  updateStorageUI();
+  $('redeemInput').value = '';
+}
+
+function recordRedeemHistory(card) {
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(REDEEM_HIST_KEY) || '[]'); }
+  catch(e) { hist = []; }
+  hist.unshift({ code: card.code, sizeMB: card.sizeMB, note: card.note || '', at: Date.now() });
+  hist = hist.slice(0, 20);
+  localStorage.setItem(REDEEM_HIST_KEY, JSON.stringify(hist));
+}
+
+function renderRedeemHistory() {
+  const el = $('redeemHistory');
+  if (!el) return;
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(REDEEM_HIST_KEY) || '[]'); }
+  catch(e) { hist = []; }
+  if (hist.length === 0) {
+    el.innerHTML = '<div style="text-align:center; color:var(--text-sub); padding:8px; font-size:11px;">暂无记录</div>';
+    return;
+  }
+  el.innerHTML = hist.map(h => `
+    <div class="redeem-history-item">
+      <span style="font-family:monospace; font-size:10px;">${esc(h.code)}</span>
+      <span style="color:var(--success); font-weight:600;">+${fmtSize(h.sizeMB*1024*1024)}</span>
+      <span style="color:var(--text-sub); font-size:10px;">${new Date(h.at).toLocaleDateString()}</span>
+    </div>
+  `).join('');
+}
+
+function getQuotaBytes() {
+  const mb = parseInt(localStorage.getItem('pan_quota_mb') || '1024');
+  return mb * 1024 * 1024;
+}
+
+async function updateStorageUI() {
+  const used = allFiles.reduce((acc, f) => acc + f.size, 0);
+  const quota = getQuotaBytes();
+  const pct = Math.min(100, (used / quota) * 100);
+  $('pcBar').style.width = pct + '%';
+  $('mobBar').style.width = pct + '%';
+  $('pcUsedTxt').innerText = `${fmtSize(used)} / ${fmtSize(quota)}`;
+  $('mobUsedTxt').innerText = fmtSize(used);
+}
+
+/* ---------- 管理员认证（PBKDF2 + 随机盐） ---------- */
+function bytesToHex(bytes) {
+  return Array.from(bytes).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function hexToBytes(hex) {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < hex.length; i += 2) bytes[i/2] = parseInt(hex.substr(i, 2), 16);
+  return bytes;
+}
+
+async function hashPassword(pw, saltHex) {
+  const enc = new TextEncoder();
+  const salt = saltHex ? hexToBytes(saltHex) : crypto.getRandomValues(new Uint8Array(16));
+  const km = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    {name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'}, km, 256
+  );
+  return { hash: bytesToHex(new Uint8Array(bits)), salt: bytesToHex(salt) };
+}
+
+function getAdminAuth() {
+  try { return JSON.parse(localStorage.getItem(ADMIN_AUTH_KEY) || 'null'); }
+  catch(e) { return null; }
+}
+
+async function verifyAdminPassword(pw) {
+  const auth = getAdminAuth();
+  if (!auth) return pw === DEFAULT_ADMIN_PASS;
+  const { hash } = await hashPassword(pw, auth.salt);
+  return hash === auth.hash;
+}
+
+async function setAdminPassword(pw) {
+  const { hash, salt } = await hashPassword(pw);
+  localStorage.setItem(ADMIN_AUTH_KEY, JSON.stringify({ hash, salt, updatedAt: Date.now() }));
+}
+
+async function submitAdminAuth() {
+  const pw = $('admPass').value;
+  if (!pw) return toast('请输入密码', 1);
+  const ok = await verifyAdminPassword(pw);
+  if (!ok) return toast('密码错误', 1);
+  admLoggedIn = true;
+  $('admAuthStep').classList.add('hidden');
+  $('admPanelStep').classList.remove('hidden');
+  $('admPass').value = '';
+  switchAdmTab('gen');
+  renderCardManage();
+}
+
+function logoutAdmin() {
+  admLoggedIn = false;
+  $('admAuthStep').classList.remove('hidden');
+  $('admPanelStep').classList.add('hidden');
+  $('admPass').value = '';
+  toast('已退出');
+}
+
+async function changeAdminPassword() {
+  const oldPw = $('secOldPass').value;
+  const newPw = $('secNewPass').value;
+  const newPw2 = $('secNewPass2').value;
+  if (!oldPw) return toast('请输入当前密码', 1);
+  if (!newPw) return toast('请输入新密码', 1);
+  if (newPw.length < 6) return toast('新密码至少 6 位', 1);
+  if (newPw !== newPw2) return toast('两次密码不一致', 1);
+  const ok = await verifyAdminPassword(oldPw);
+  if (!ok) return toast('当前密码错误', 1);
+  await setAdminPassword(newPw);
+  $('secOldPass').value = ''; $('secNewPass').value = ''; $('secNewPass2').value = '';
+  toast('密码已修改，请重新登录');
+  setTimeout(() => logoutAdmin(), 1000);
+}
+
+function switchAdmTab(tab) {
+  document.querySelectorAll('.adm-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.adm-panel').forEach(p => p.classList.remove('active'));
+  const panel = $(`tab-${tab}`);
+  if (panel) panel.classList.add('active');
+  if (tab === 'manage') renderCardManage();
+}
+
+/* 旧 API 兼容转发 */
+function generateCard() { generateCards(); }
+function renderCardLog() { renderCardManage(); }
+function checkAdmin() { submitAdminAuth(); }
+
+/* ================= 加解密 ================= */
+let cryptTargetId = null;
+function openEncryptModal(id) { cryptTargetId = id; $('encPass').value = ''; $('encPass2').value = ''; openModal('encryptModal'); }
+function openDecryptModal(id) { cryptTargetId = id; $('decPass').value = ''; openModal('decryptModal'); }
+
+async function executeEncrypt() {
+  const p1 = $('encPass').value, p2 = $('encPass2').value;
+  if (!p1) return toast('请输入密码', 1);
+  if (p1 !== p2) return toast('两次密码不一致', 1);
+  const f = allFiles.find(x => x.id === cryptTargetId);
+  if (!f) return;
+  if (fileIsEncrypted(f)) return toast('该文件已加密', 1);
+  toast('加密处理中...', 0);
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(p1, salt);
+    const cipher = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, f.data);
+    const packed = new Uint8Array(16 + 12 + cipher.byteLength);
+    packed.set(salt, 0); packed.set(iv, 16); packed.set(new Uint8Array(cipher), 28);
+    f.data = packed.buffer; f.size = packed.byteLength; f.enc = true; f.name += '.enc';
+    await dbOp('readwrite', s => s.put(f));
+    closeModal('encryptModal'); loadFiles(); toast('加密成功');
+  } catch(e) { console.error(e); toast('加密失败', 1); }
+}
+
+async function executeDecrypt() {
+  const p1 = $('decPass').value;
+  if (!p1) return toast('请输入密码', 1);
+  const f = allFiles.find(x => x.id === cryptTargetId);
+  if (!f) return;
+  if (!fileIsEncrypted(f)) return toast('该文件未加密', 1);
+  toast('解密处理中...', 0);
+  try {
+    const packed = new Uint8Array(f.data);
+    const salt = packed.slice(0, 16), iv = packed.slice(16, 28), data = packed.slice(28);
+    const key = await deriveKey(p1, salt);
+    const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, data);
+    f.data = plain; f.size = plain.byteLength; f.enc = false; f.name = f.name.replace(/\.enc$/, '');
+    await dbOp('readwrite', s => s.put(f));
+    closeModal('decryptModal'); loadFiles(); toast('解密成功');
+  } catch(e) { console.error(e); toast('密码错误或数据损坏', 1); }
+}
+
+async function deriveKey(pass, salt) {
+  const enc = new TextEncoder();
+  const km = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:100000, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+
+/* ================= 批量解密 ================= */
+function openBatchDecryptModal() {
+  const encFiles = allFiles.filter(f => fileIsEncrypted(f));
+  const listDiv = $('batchFileList'); listDiv.innerHTML = '';
+  if (encFiles.length === 0) {
+    listDiv.innerHTML = '<div style="padding:10px; text-align:center; color:var(--text-sub)">当前没有已加密的文件</div>';
+    $('batchStartBtn').disabled = true;
+  } else {
+    $('batchStartBtn').disabled = false;
+    $('batchStartBtn').innerText = '🚀 开始批量解密';
+    encFiles.forEach(f => {
+      const item = document.createElement('div');
+      item.className = 'batch-item'; item.id = `batch-item-${f.id}`;
+      item.innerHTML = `
+        <span>🔒</span>
+        <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${esc(f.name)}</span>
+        <span class="batch-status status-pending" id="status-${f.id}">等待中</span>
+      `;
+      listDiv.appendChild(item);
+    });
+  }
+  $('batchPass').value = '';
+  openModal('batchDecryptModal');
+}
+
+async function startBatchDecrypt() {
+  const pass = $('batchPass').value;
+  if (!pass) return toast('请输入密码', 1);
+  const encFiles = allFiles.filter(f => fileIsEncrypted(f));
+  const btn = $('batchStartBtn');
+  btn.disabled = true; btn.innerText = '解密进行中...';
+  let successCount = 0, failCount = 0;
+  for (const f of encFiles) {
+    const statusEl = $(`status-${f.id}`);
+    if (statusEl) { statusEl.innerText = '处理中...'; statusEl.className = 'batch-status status-pending'; }
+    try {
+      const packed = new Uint8Array(f.data);
+      const salt = packed.slice(0, 16), iv = packed.slice(16, 28), data = packed.slice(28);
+      const key = await deriveKey(pass, salt);
+      const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, data);
+      f.data = plain; f.size = plain.byteLength; f.enc = false;
+      f.name = f.name.replace(/\.enc$/, '').replace(/\.capsule$/, '');
+      await dbOp('readwrite', s => s.put(f));
+      if (statusEl) { statusEl.innerText = '成功'; statusEl.className = 'batch-status status-success'; }
+      successCount++;
+    } catch(e) {
+      console.error(e);
+      if (statusEl) { statusEl.innerText = '失败'; statusEl.className = 'batch-status status-fail'; }
+      failCount++;
+    }
+  }
+  btn.innerText = '完成';
+  setTimeout(() => {
+    closeModal('batchDecryptModal'); loadFiles();
+    toast(`批量解密完成: 成功 ${successCount}, 失败 ${failCount}`);
+  }, 1000);
+}
+
+/* ================= 胶囊工坊 ================= */
+let pendingCapsuleData = null;
+function openCapsuleWorkshop() { $('capsuleWorkshop').classList.remove('hidden'); resetCapsuleUI(); }
+function closeCapsuleWorkshop() { $('capsuleWorkshop').classList.add('hidden'); }
+function resetCapsuleUI() {
+  $('cwStep1').style.display = 'block';
+  $('cwStep2').classList.remove('show');
+  $('cwFileInput').value = ''; $('cwPassword').value = '';
+  pendingCapsuleData = null;
+}
+function handleCapsuleSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const json = JSON.parse(e.target.result);
+      if (!json.data || !json.name) throw new Error('Invalid Format');
+      pendingCapsuleData = json;
+      $('cwFileName').innerText = json.name;
+      $('cwFileSize').innerText = fmtSize(json.size || file.size);
+      $('cwPasswordWrap').style.display = fileIsEncrypted(json) ? 'block' : 'none';
+      $('cwStep1').style.display = 'none';
+      $('cwStep2').classList.add('show');
+    } catch(err) { toast('无效的胶囊文件', 1); }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+async function processCapsuleDecrypt() {
+  if (!pendingCapsuleData) return;
+  const isEnc = fileIsEncrypted(pendingCapsuleData);
+  const pass = $('cwPassword').value;
+  if (isEnc && !pass) return toast('请输入密码', 1);
+  toast('正在处理...', 0);
+  try {
+    const bytes = base64ToArrayBuffer(pendingCapsuleData.data);
+    let finalData = bytes, finalName = pendingCapsuleData.name;
+    if (isEnc) {
+      if (bytes.byteLength < 28) throw new Error('数据损坏');
+      const salt = bytes.slice(0, 16), iv = bytes.slice(16, 28), data = bytes.slice(28);
+      const key = await deriveKey(pass, salt);
+      finalData = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, data);
+      finalName = finalName.replace(/\.enc$/, '');
+    }
+    const quota = getQuotaBytes();
+    const used = allFiles.reduce((acc,f)=>acc+f.size,0);
+    if (used + finalData.byteLength > quota) return toast('空间不足，无法保存解密文件', 1);
+    const newFile = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+      name: finalName, size: finalData.byteLength,
+      type: pendingCapsuleData.type || 'application/octet-stream',
+      enc: false, data: finalData, ts: Date.now()
+    };
+    await dbOp('readwrite', s => s.put(newFile));
+    closeCapsuleWorkshop(); loadFiles();
+    toast(isEnc ? '胶囊解密成功并已保存' : '胶囊导入成功');
+  } catch(e) { console.error(e); toast('解密失败：密码错误或文件损坏', 1); }
+}
+
+async function importCapsule(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const json = JSON.parse(e.target.result);
+      if (!json.data || !json.name) throw new Error('Invalid');
+      const bytes = base64ToArrayBuffer(json.data);
+      const quota = getQuotaBytes();
+      const used = allFiles.reduce((acc,f)=>acc+f.size,0);
+      if (used + bytes.byteLength > quota) { input.value=''; return toast('空间不足', 1); }
+      const newFile = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+        name: json.name, size: bytes.byteLength,
+        type: json.type || 'application/octet-stream',
+        enc: json.enc, data: bytes.buffer, ts: Date.now()
+      };
+      await dbOp('readwrite', s => s.put(newFile));
+      loadFiles(); toast('导入成功');
+    } catch(err) { toast('文件格式错误', 1); }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* ================= 工具 ================= */
+function arrayBufferToBase64(buffer) {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  const chunk = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+function base64ToArrayBuffer(b64) {
+  const binaryString = atob(b64);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+  return bytes;
+}
+function fmtSize(b) {
+  if(!b || b===0) return '0 B';
+  const k=1024, sizes=['B','KB','MB','GB','TB'];
+  const i=Math.floor(Math.log(b)/Math.log(k));
+  return parseFloat((b/Math.pow(k,i)).toFixed(1))+sizes[i];
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); }
+function toast(m, e) {
+  const t=$('toast'); t.innerText=m; t.className='toast show'+(e?' err':'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast', 3000);
+}
+
+function openModal(id) {
+  $(id).classList.add('show');
+  if (id === 'admModal') {
+    if (!admLoggedIn) {
+      $('admAuthStep').classList.remove('hidden');
+      $('admPanelStep').classList.add('hidden');
+      $('admPass').value = '';
+      setTimeout(() => $('admPass').focus(), 100);
+    } else {
+      renderCardManage();
+    }
+  }
+  if (id === 'codeModal') {
+    setTimeout(() => { renderRedeemHistory(); $('redeemInput').focus(); }, 100);
+  }
+}
+function closeModal(id) { $(id).classList.remove('show'); }
+
+function initDragDrop() {
+  const area = $('pcDropArea'), zone = $('pcDropZone');
+  if (!area || !zone) return;
+  ['dragenter','dragover'].forEach(e=>area.addEventListener(e, ev=>{ev.preventDefault(); zone.classList.add('active')}));
+  ['dragleave','drop'].forEach(e=>area.addEventListener(e, ev=>{ev.preventDefault(); zone.classList.remove('active')}));
+  area.addEventListener('drop', ev=>{
+    if(ev.dataTransfer.files.length) handleUpload(ev.dataTransfer.files);
+  });
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+});
+</script>
+</body>
+</html>
